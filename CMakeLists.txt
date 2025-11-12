@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+set(CMAKE_VERBOSE_MAKEFILE ON CACHE INTERNAL "" FORCE)
+
 # 编译选项
 if(MSVC)
     add_compile_options(/W4)
@@ -14,8 +16,7 @@ else()
 endif()
 
 # 选项
-option(ENABLE_EXAMPLES "Enable examples" ON)
-option(ENABLE_GPU_RENDER "Enable GPU rendering" ON)
+option(ENABLE_PLAYER "Enable player" ON)
 
 # 查找依赖
 find_package(Threads REQUIRED)
@@ -26,25 +27,26 @@ if(WIN32)
 elseif(APPLE)
     find_library(COCOA_LIBRARY Cocoa)
 elseif(UNIX)
-    find_package(X11 REQUIRED)
 endif()
+
+file(GLOB SKAN_SRC_LIST 
+    util/*.cpp 
+    thread/*.cpp 
+) 
+
+add_library(skan-core STATIC ${SKAN_SRC_LIST})
 
 # 包含目录
-include_directories(
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
+target_include_directories(skan-core 
+    PUBLIC
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
 )
 
-# 源文件
-add_subdirectory(src)
+target_link_libraries(skan-core
+    Threads::Threads
+)
 
 # 示例
-if(ENABLE_EXAMPLES)
-    add_subdirectory(examples)
+if(ENABLE_PLAYER)
+    add_subdirectory(player)
 endif()
-
-# 安装
-install(TARGETS skan-core
-    RUNTIME DESTINATION bin
-    LIBRARY DESTINATION lib
-    ARCHIVE DESTINATION lib
-)

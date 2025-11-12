@@ -20,7 +20,7 @@
 #include <mutex>
 #include "util.h"
 #include "List.h"
-#include "Thread/semaphore.h"
+#include "thread/semaphore.h"
 
 namespace toolkit {
 

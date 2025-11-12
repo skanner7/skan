@@ -30,7 +30,7 @@ mkdir -p "$BUILD_DIR"
 cd "$BUILD_DIR"
 
 # 配置构建类型
-BUILD_TYPE=${1:-Release}
+BUILD_TYPE=${1:-Debug}
 echo "Build type: ${BUILD_TYPE}"
 
 # 检测并配置CMake
