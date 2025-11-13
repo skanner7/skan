@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.12)
-project(skan VERSION 1.0.0 LANGUAGES CXX)
+project(skan-core VERSION 1.0.0 LANGUAGES CXX)
 
 # C++11 标准
 set(CMAKE_CXX_STANDARD 11)
@@ -17,9 +17,7 @@ endif()
 
 # 选项
 option(ENABLE_PLAYER "Enable player" ON)
-
-# 查找依赖
-find_package(Threads REQUIRED)
+option(ENABLE_TEST "Enable test" ON)
 
 # 跨平台设置
 if(WIN32)
@@ -32,19 +30,28 @@ endif()
 file(GLOB SKAN_SRC_LIST 
     util/*.cpp 
     thread/*.cpp 
+    network/*.cpp
 ) 
 
-add_library(skan-core STATIC ${SKAN_SRC_LIST})
+if(ENABLE_API_STATIC_LIB)
+    add_library(${PROJECT_NAME} STATIC ${SKAN_SRC_LIST})
+elseif(IOS)
+    add_library(${PROJECT_NAME} STATIC ${SKAN_SRC_LIST})
+else()
+    add_library(${PROJECT_NAME} SHARED ${SKAN_SRC_LIST})
+endif()
 
 # 包含目录
-target_include_directories(skan-core 
+target_include_directories(${PROJECT_NAME}
+    PRIVATE
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
     PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
 )
 
-target_link_libraries(skan-core
-    Threads::Threads
-)
+if(ENABLE_TEST)
+    add_subdirectory(tests)
+endif()
 
 # 示例
 if(ENABLE_PLAYER)
